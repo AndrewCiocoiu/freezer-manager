@@ -29,5 +29,6 @@ func New(width, depth, height int) *freezer {
 }
 
 func (f freezer) GetInfo() {
-	fmt.Printf("Information about your freezer: \n----------\nWidth: %d\nDepth: %d\nHeight: %d\n", f.width, f.depth, f.height)
+	fmt.Printf("Information about your freezer: \n----------\nWidth: %d\nDepth: %d\nHeight: %d\nVolume: %d\nOccupied: %.1f%%\nFree: %.1f%%\n",
+		f.width, f.depth, f.height, f.volume, f.percentageOfOccupiedVolume, f.percentageOfFreeVolume)
 }

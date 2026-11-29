@@ -14,8 +14,8 @@ type freezer struct {
 	volume                     int
 	occupiedVolume             int
 	freeVolume                 int
-	percentageOfOccupiedVolume float32
-	percentageOfFreeVolume     float32
+	percentageOfOccupiedVolume float64
+	percentageOfFreeVolume     float64
 	nrOfItems                  int
 	items                      []*item
 	occupants                  []*occupant
@@ -85,7 +85,7 @@ func (f *freezer) AddItem(name string, width, depth, height int, occupantName st
 
 	occupanat := f.occupants[oIdx]
 	volume := height * depth * width
-	percentageOfOccupiedVolume := (float32(volume) / float32(f.volume)) * 100
+	percentageOfOccupiedVolume := (float64(volume) / float64(f.volume)) * 100
 
 	newItem := &item{name: name, width: width, depth: depth, height: height, volume: volume, owner: occupanat, percentageOfOccupiedVolume: percentageOfOccupiedVolume}
 

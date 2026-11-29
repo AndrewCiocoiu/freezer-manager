@@ -10,5 +10,10 @@ const (
 
 func main() {
 	f := freezer.New(defaultWidth, defaultDepth, defaultHeight)
+	f.AddOccupant("Andrei")
+	f.AddOccupant("Razvan")
+	f.AddOccupant("Mihain")
+	f.AddOccupant("Bogdan")
+
 	f.GetInfo()
 }

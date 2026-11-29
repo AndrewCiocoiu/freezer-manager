@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 )
 
 type freezer struct {
@@ -15,6 +16,7 @@ type freezer struct {
 	freeVolume                 int
 	percentageOfOccupiedVolume float32
 	percentageOfFreeVolume     float32
+	nrOfItems                  int
 	items                      []*item
 	occupants                  []*occupant
 }
@@ -53,20 +55,58 @@ func (f freezer) GetInfo() {
 
 func (f *freezer) AddOccupant(name string) error {
 	exists := slices.ContainsFunc(f.occupants, func(o *occupant) bool {
-		return name == o.name
+		return strings.EqualFold(name, o.name)
 	})
 
 	if exists {
 		return fmt.Errorf("Occupant of name: %s already exists in this freezer.", name)
 	}
 
-	o, err := newOccupant(name)
-	if err != nil {
-		return err
+	if name == "" {
+		return fmt.Errorf("Cannot have empty name.")
 	}
+
+	o := &occupant{name: name, nrOfItems: 0, totalOccupiedVolume: 0, percentageOfOccupiedVolume: 0.0}
 
 	f.occupants = append(f.occupants, o)
 
 	fmt.Printf("Occupant %s added to the freezer.\n", name)
+	return nil
+}
+
+func (f *freezer) AddItem(name string, width, depth, height int, occupantName string) error {
+	oIdx := slices.IndexFunc(f.occupants, func(o *occupant) bool {
+		return strings.EqualFold(occupantName, o.name)
+	})
+
+	if oIdx == -1 {
+		return fmt.Errorf("Couldnt add item: %s. Invalid occupant name: %s (not part of freezer)", name, occupantName)
+	}
+
+	occupanat := f.occupants[oIdx]
+	volume := height * depth * width
+	percentageOfOccupiedVolume := (float32(volume) / float32(f.volume)) * 100
+
+	newItem := &item{name: name, width: width, depth: depth, height: height, volume: volume, owner: occupanat, percentageOfOccupiedVolume: percentageOfOccupiedVolume}
+
+	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupanat, f); allowed {
+		expiryDate := calculateExpiryDateOfItem(newItem, occupanat, f)
+
+		newItem.expiryDate = expiryDate
+
+		f.items = append(f.items, newItem)
+		f.nrOfItems += 1
+		f.percentageOfFreeVolume -= newItem.percentageOfOccupiedVolume
+		f.percentageOfOccupiedVolume += newItem.percentageOfOccupiedVolume
+		f.occupiedVolume += newItem.volume
+		occupanat.items = append(occupanat.items, newItem)
+		occupanat.nrOfItems += 1
+		occupanat.totalOccupiedVolume += newItem.volume
+		occupanat.percentageOfOccupiedVolume += newItem.percentageOfOccupiedVolume
+
+	} else {
+		return fmt.Errorf("%s", errorMessage)
+	}
+
 	return nil
 }

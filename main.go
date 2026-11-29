@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 
 	"github.com/AndrewCiocoiu/freezer-manager/freezer"
@@ -23,7 +24,7 @@ func main() {
 	for _, occupant := range occupants {
 		err = f.AddOccupant(occupant)
 		if err != nil {
-			log.Fatalf("%v", err)
+			fmt.Printf("%v\n", err)
 		}
 	}
 

@@ -3,6 +3,7 @@ package freezer
 import (
 	"errors"
 	"fmt"
+	"slices"
 )
 
 type freezer struct {
@@ -51,10 +52,19 @@ func (f freezer) GetInfo() {
 }
 
 func (f *freezer) AddOccupant(name string) error {
+	exists := slices.ContainsFunc(f.occupants, func(o *occupant) bool {
+		return name == o.name
+	})
+
+	if exists {
+		return fmt.Errorf("Occupant of name: %s already exists in this freezer.", name)
+	}
+
 	o, err := newOccupant(name)
 	if err != nil {
 		return err
 	}
+
 	f.occupants = append(f.occupants, o)
 
 	fmt.Printf("Occupant %s added to the freezer.\n", name)

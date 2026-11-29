@@ -6,7 +6,7 @@ type freezer struct {
 	width                      int
 	depth                      int
 	height                     int
-	totalVolume                int
+	volume                     int
 	occupiedVolume             int
 	freeVolume                 int
 	percentageOfOccupiedVolume float32
@@ -16,11 +16,16 @@ type freezer struct {
 }
 
 func New(width, depth, height int) *freezer {
-	return &freezer{
-		width:  width,
-		depth:  depth,
-		height: height,
-	}
+	f := freezer{width: width, depth: depth, height: height}
+	volume := width * depth * height
+
+	f.volume = volume
+	f.occupiedVolume = 0
+	f.freeVolume = volume
+	f.percentageOfFreeVolume = 100.0
+	f.percentageOfOccupiedVolume = 0.0
+
+	return &f
 }
 
 func (f freezer) GetInfo() {

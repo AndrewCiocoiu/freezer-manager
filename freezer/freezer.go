@@ -1,6 +1,9 @@
 package freezer
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 type freezer struct {
 	width                      int
@@ -15,7 +18,11 @@ type freezer struct {
 	occupants                  []*occupant
 }
 
-func New(width, depth, height int) *freezer {
+func New(width, depth, height int) (*freezer, error) {
+	if width <= 0 || depth <= 0 || height <= 0 {
+		return nil, errors.New("All freezer params must be positive integers.")
+	}
+
 	f := freezer{width: width, depth: depth, height: height}
 	volume := width * depth * height
 
@@ -25,7 +32,7 @@ func New(width, depth, height int) *freezer {
 	f.percentageOfFreeVolume = 100.0
 	f.percentageOfOccupiedVolume = 0.0
 
-	return &f
+	return &f, nil
 }
 
 func (f freezer) GetInfo() {
@@ -43,9 +50,13 @@ func (f freezer) GetInfo() {
 	}
 }
 
-func (f *freezer) AddOccupant(name string) {
-	o := occupant{name: name, nrOfItems: 0, totalOccupiedVolume: 0, percentageOfOccupiedVolume: 0.0}
-	f.occupants = append(f.occupants, &o)
+func (f *freezer) AddOccupant(name string) error {
+	o, err := newOccupant(name)
+	if err != nil {
+		return err
+	}
+	f.occupants = append(f.occupants, o)
 
 	fmt.Printf("Occupant %s added to the freezer.\n", name)
+	return nil
 }

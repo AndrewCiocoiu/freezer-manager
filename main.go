@@ -1,6 +1,10 @@
 package main
 
-import "github.com/AndrewCiocoiu/freezer-manager/freezer"
+import (
+	"log"
+
+	"github.com/AndrewCiocoiu/freezer-manager/freezer"
+)
 
 const (
 	defaultWidth  = 37
@@ -9,11 +13,19 @@ const (
 )
 
 func main() {
-	f := freezer.New(defaultWidth, defaultDepth, defaultHeight)
-	f.AddOccupant("Andrei")
-	f.AddOccupant("Razvan")
-	f.AddOccupant("Mihain")
-	f.AddOccupant("Bogdan")
+	f, err := freezer.New(defaultWidth, defaultDepth, defaultHeight)
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	occupants := []string{"Andrei", "Razvan", "Mihai", "Bogdan"}
+
+	for _, occupant := range occupants {
+		err = f.AddOccupant(occupant)
+		if err != nil {
+			log.Fatalf("%v", err)
+		}
+	}
 
 	f.GetInfo()
 }

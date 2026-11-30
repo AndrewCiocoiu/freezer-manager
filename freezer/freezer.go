@@ -54,19 +54,23 @@ func New(width, depth, height int) (*Freezer, error) {
 	return &f, nil
 }
 
-func (f *Freezer) GetInfo() {
-	fmt.Printf("Information about your freezer: \n----------\nWidth: %dcm\nDepth: %dcm\nHeight: %dcm\nVolume: %dcm^3\nOccupied: %.1f%%\nFree: %.1f%%\n",
+func (f *Freezer) String() string {
+	var b strings.Builder
+
+	fmt.Fprintf(&b, "Information about your freezer: \n----------\nWidth: %dcm\nDepth: %dcm\nHeight: %dcm\nVolume: %dcm^3\nOccupied: %.1f%%\nFree: %.1f%%\n",
 		f.width, f.depth, f.height, f.Volume(), f.PercentageOfOccupiedVolume(), f.PercentageOfFreeVolume())
 	if len(f.occupants) > 0 {
-		fmt.Printf("Occupants: ")
+		fmt.Fprintf(&b, "Occupants: ")
 		for i, o := range f.occupants {
 			if i != len(f.occupants)-1 {
-				fmt.Printf("%s, ", o.name)
+				fmt.Fprintf(&b, "%s, ", o.name)
 			} else {
-				fmt.Printf("%s\n", o.name)
+				fmt.Fprintf(&b, "%s\n", o.name)
 			}
 		}
 	}
+
+	return b.String()
 }
 
 func (f *Freezer) AddOccupant(name string) error {
@@ -82,7 +86,7 @@ func (f *Freezer) AddOccupant(name string) error {
 		return fmt.Errorf("cannot have empty name")
 	}
 
-	o := &occupant{name: name, nrOfItems: 0, totalOccupiedVolume: 0, percentageOfOccupiedVolume: 0.0}
+	o := &occupant{name: name}
 
 	f.occupants = append(f.occupants, o)
 
@@ -95,7 +99,7 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 	})
 
 	if oIdx == -1 {
-		return fmt.Errorf("Couldnt add item: %s. Invalid occupant name: %s (not part of freezer)", name, occupantName)
+		return fmt.Errorf("couldnt add item: %s. Invalid occupant name: %s (not part of freezer)", name, occupantName)
 	}
 
 	occupanat := f.occupants[oIdx]
@@ -109,9 +113,6 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 
 		f.items = append(f.items, newItem)
 		occupanat.items = append(occupanat.items, newItem)
-		occupanat.nrOfItems += 1
-		occupanat.totalOccupiedVolume += newItem.Volume()
-		occupanat.percentageOfOccupiedVolume += newItem.PercentageOfOccupiedVolume()
 
 	} else {
 		return fmt.Errorf("%s", errorMessage)

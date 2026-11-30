@@ -28,5 +28,5 @@ func main() {
 		}
 	}
 
-	f.GetInfo()
+	fmt.Printf("%s", f)
 }

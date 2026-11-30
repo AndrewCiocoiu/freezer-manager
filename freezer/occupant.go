@@ -5,6 +5,14 @@ type occupant struct {
 	items []*Item
 }
 
+type ReadOnlyOccupant interface {
+	Name() string
+	NrOfItems() int
+	Items() []ReadOnlyItem
+	TotalOccupiedVolume() int
+	PercentageOfOccupiedVolume() float64
+}
+
 func (o *occupant) Name() string {
 	return o.name
 }
@@ -27,4 +35,13 @@ func (o *occupant) PercentageOfOccupiedVolume() float64 {
 		total += v.PercentageOfOccupiedVolume()
 	}
 	return total
+}
+
+func (o *occupant) Items() []ReadOnlyItem {
+	var items []ReadOnlyItem
+	for _, v := range o.items {
+		items = append(items, v)
+	}
+
+	return items
 }

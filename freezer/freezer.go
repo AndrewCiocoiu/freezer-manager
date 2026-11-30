@@ -15,6 +15,16 @@ type Freezer struct {
 	occupants []*occupant
 }
 
+type ReadOnlyFreezer interface {
+	Volume() int
+	Items() []ReadOnlyItem
+	NrOfItems() int
+	OccupiedVolume() int
+	FreeVolume() int
+	PercentageOfOccupiedVolume() float64
+	PercentageOfFreeVolume() float64
+}
+
 func (f *Freezer) Volume() int {
 	return f.depth * f.height * f.width
 }
@@ -42,6 +52,15 @@ func (f *Freezer) PercentageOfOccupiedVolume() float64 {
 
 func (f *Freezer) PercentageOfFreeVolume() float64 {
 	return 100.0 - f.PercentageOfOccupiedVolume()
+}
+
+func (f *Freezer) Items() []ReadOnlyItem {
+	var items []ReadOnlyItem
+	for _, v := range f.items {
+		items = append(items, v)
+	}
+
+	return items
 }
 
 func New(width, depth, height int) (*Freezer, error) {

@@ -11,7 +11,7 @@ type Freezer struct {
 	width     int
 	depth     int
 	height    int
-	items     []*item
+	items     []*Item
 	occupants []*occupant
 }
 
@@ -26,7 +26,7 @@ func (f *Freezer) NrOfItems() int {
 func (f *Freezer) OccupiedVolume() int {
 	total := 0
 	for _, v := range f.items {
-		total += v.volume
+		total += v.Volume()
 	}
 
 	return total

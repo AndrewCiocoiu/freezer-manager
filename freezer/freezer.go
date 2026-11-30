@@ -100,7 +100,7 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 
 	occupanat := f.occupants[oIdx]
 
-	newItem := &item{name: name, width: width, depth: depth, height: height, volume: f.Volume(), owner: occupanat, percentageOfOccupiedVolume: f.PercentageOfOccupiedVolume()}
+	newItem := &Item{name: name, width: width, depth: depth, height: height, freezer: f, owner: occupanat}
 
 	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupanat, f); allowed {
 		expiryDate := calculateExpiryDateOfItem(newItem, occupanat, f)
@@ -110,8 +110,8 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 		f.items = append(f.items, newItem)
 		occupanat.items = append(occupanat.items, newItem)
 		occupanat.nrOfItems += 1
-		occupanat.totalOccupiedVolume += newItem.volume
-		occupanat.percentageOfOccupiedVolume += newItem.percentageOfOccupiedVolume
+		occupanat.totalOccupiedVolume += newItem.Volume()
+		occupanat.percentageOfOccupiedVolume += newItem.PercentageOfOccupiedVolume()
 
 	} else {
 		return fmt.Errorf("%s", errorMessage)

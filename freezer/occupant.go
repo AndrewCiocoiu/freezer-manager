@@ -5,5 +5,5 @@ type occupant struct {
 	nrOfItems                  int
 	totalOccupiedVolume        int
 	percentageOfOccupiedVolume float64
-	items                      []*item
+	items                      []*Item
 }

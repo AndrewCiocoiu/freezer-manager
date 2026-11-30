@@ -7,40 +7,56 @@ import (
 	"strings"
 )
 
-type freezer struct {
-	width                      int
-	depth                      int
-	height                     int
-	volume                     int
-	occupiedVolume             int
-	freeVolume                 int
-	percentageOfOccupiedVolume float64
-	percentageOfFreeVolume     float64
-	nrOfItems                  int
-	items                      []*item
-	occupants                  []*occupant
+type Freezer struct {
+	width     int
+	depth     int
+	height    int
+	items     []*item
+	occupants []*occupant
 }
 
-func New(width, depth, height int) (*freezer, error) {
-	if width <= 0 || depth <= 0 || height <= 0 {
-		return nil, errors.New("All freezer params must be positive integers.")
+func (f *Freezer) Volume() int {
+	return f.depth * f.height * f.width
+}
+
+func (f *Freezer) NrOfItems() int {
+	return len(f.items)
+}
+
+func (f *Freezer) OccupiedVolume() int {
+	total := 0
+	for _, v := range f.items {
+		total += v.volume
 	}
 
-	f := freezer{width: width, depth: depth, height: height}
-	volume := width * depth * height
+	return total
+}
 
-	f.volume = volume
-	f.occupiedVolume = 0
-	f.freeVolume = volume
-	f.percentageOfFreeVolume = 100.0
-	f.percentageOfOccupiedVolume = 0.0
+func (f *Freezer) FreeVolume() int {
+	return f.Volume() - f.OccupiedVolume()
+}
+
+func (f *Freezer) PercentageOfOccupiedVolume() float64 {
+	return (float64(f.OccupiedVolume()) / float64(f.Volume())) * 100
+}
+
+func (f *Freezer) PercentageOfFreeVolume() float64 {
+	return 100.0 - f.PercentageOfOccupiedVolume()
+}
+
+func New(width, depth, height int) (*Freezer, error) {
+	if width <= 0 || depth <= 0 || height <= 0 {
+		return nil, errors.New("freezer params must be positive integers")
+	}
+
+	f := Freezer{width: width, depth: depth, height: height}
 
 	return &f, nil
 }
 
-func (f freezer) GetInfo() {
+func (f *Freezer) GetInfo() {
 	fmt.Printf("Information about your freezer: \n----------\nWidth: %dcm\nDepth: %dcm\nHeight: %dcm\nVolume: %dcm^3\nOccupied: %.1f%%\nFree: %.1f%%\n",
-		f.width, f.depth, f.height, f.volume, f.percentageOfOccupiedVolume, f.percentageOfFreeVolume)
+		f.width, f.depth, f.height, f.Volume(), f.PercentageOfOccupiedVolume(), f.PercentageOfFreeVolume())
 	if len(f.occupants) > 0 {
 		fmt.Printf("Occupants: ")
 		for i, o := range f.occupants {
@@ -53,28 +69,27 @@ func (f freezer) GetInfo() {
 	}
 }
 
-func (f *freezer) AddOccupant(name string) error {
+func (f *Freezer) AddOccupant(name string) error {
 	exists := slices.ContainsFunc(f.occupants, func(o *occupant) bool {
 		return strings.EqualFold(name, o.name)
 	})
 
 	if exists {
-		return fmt.Errorf("Occupant of name: %s already exists in this freezer.", name)
+		return fmt.Errorf("occupant of name: %s already exists in this freezer", name)
 	}
 
 	if name == "" {
-		return fmt.Errorf("Cannot have empty name.")
+		return fmt.Errorf("cannot have empty name")
 	}
 
 	o := &occupant{name: name, nrOfItems: 0, totalOccupiedVolume: 0, percentageOfOccupiedVolume: 0.0}
 
 	f.occupants = append(f.occupants, o)
 
-	fmt.Printf("Occupant %s added to the freezer.\n", name)
 	return nil
 }
 
-func (f *freezer) AddItem(name string, width, depth, height int, occupantName string) error {
+func (f *Freezer) AddItem(name string, width, depth, height int, occupantName string) error {
 	oIdx := slices.IndexFunc(f.occupants, func(o *occupant) bool {
 		return strings.EqualFold(occupantName, o.name)
 	})
@@ -84,10 +99,8 @@ func (f *freezer) AddItem(name string, width, depth, height int, occupantName st
 	}
 
 	occupanat := f.occupants[oIdx]
-	volume := height * depth * width
-	percentageOfOccupiedVolume := (float64(volume) / float64(f.volume)) * 100
 
-	newItem := &item{name: name, width: width, depth: depth, height: height, volume: volume, owner: occupanat, percentageOfOccupiedVolume: percentageOfOccupiedVolume}
+	newItem := &item{name: name, width: width, depth: depth, height: height, volume: f.Volume(), owner: occupanat, percentageOfOccupiedVolume: f.PercentageOfOccupiedVolume()}
 
 	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupanat, f); allowed {
 		expiryDate := calculateExpiryDateOfItem(newItem, occupanat, f)
@@ -95,10 +108,6 @@ func (f *freezer) AddItem(name string, width, depth, height int, occupantName st
 		newItem.expiryDate = expiryDate
 
 		f.items = append(f.items, newItem)
-		f.nrOfItems += 1
-		f.percentageOfFreeVolume -= newItem.percentageOfOccupiedVolume
-		f.percentageOfOccupiedVolume += newItem.percentageOfOccupiedVolume
-		f.occupiedVolume += newItem.volume
 		occupanat.items = append(occupanat.items, newItem)
 		occupanat.nrOfItems += 1
 		occupanat.totalOccupiedVolume += newItem.volume

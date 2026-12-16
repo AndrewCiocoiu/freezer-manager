@@ -14,10 +14,10 @@ type ReadOnlyOccupant interface {
 	Items() []ReadOnlyItem
 	TotalOccupiedVolume() int
 	PercentageOfOccupiedVolume() float64
-	Id() uuid.UUID
+	ID() uuid.UUID
 }
 
-func (o *occupant) Id() uuid.UUID { return o.id }
+func (o *occupant) ID() uuid.UUID { return o.id }
 
 func (o *occupant) Name() string {
 	return o.name

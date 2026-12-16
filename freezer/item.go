@@ -22,10 +22,10 @@ type ReadOnlyItem interface {
 	PercentageOfOccupiedVolume() float64
 	ExpiryDate() time.Time
 	Owner() ReadOnlyOccupant
-	Id() uuid.UUID
+	ID() uuid.UUID
 }
 
-func (i *Item) Id() uuid.UUID { return i.id }
+func (i *Item) ID() uuid.UUID { return i.id }
 
 func (i *Item) Name() string {
 	return i.name

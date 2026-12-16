@@ -142,3 +142,24 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 
 	return id.String(), nil
 }
+
+func (f *Freezer) RemoveItem(id string) (Item, error) {
+	itemIDXFreezer := slices.IndexFunc(f.items, func(i *Item) bool { return i.id.String() == id })
+
+	if itemIDXFreezer == -1 {
+		return Item{}, fmt.Errorf("item with ID: %v, not found in freezer", id)
+	}
+
+	item := *f.items[itemIDXFreezer]
+
+	itemIDXOccupant := slices.IndexFunc(item.owner.items, func(i *Item) bool { return i.id.String() == id })
+
+	if itemIDXOccupant == -1 {
+		return Item{}, fmt.Errorf("item with ID: %v, not found in occupant: %v inventory", id, item.owner.name)
+	}
+
+	f.items = slices.Delete(f.items, itemIDXFreezer, itemIDXFreezer+1)
+	item.owner.items = slices.Delete(item.owner.items, itemIDXOccupant, itemIDXOccupant+1)
+
+	return item, nil
+}

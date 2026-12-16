@@ -22,7 +22,7 @@ func main() {
 	occupants := []string{"Andrei", "Razvan", "Mihai", "Bogdan"}
 
 	for _, occupant := range occupants {
-		err = f.AddOccupant(occupant)
+		_, err = f.AddOccupant(occupant)
 		if err != nil {
 			fmt.Printf("%v\n", err)
 		}

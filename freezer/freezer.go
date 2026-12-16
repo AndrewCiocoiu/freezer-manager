@@ -142,3 +142,7 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 
 	return id.String(), nil
 }
+
+func (f *Freezer) RemoveItem(id string) (Item, error) {
+	return Item{}, nil
+}

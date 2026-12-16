@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"uuid"
 )
 
 type Freezer struct {
@@ -92,50 +93,52 @@ func (f *Freezer) String() string {
 	return b.String()
 }
 
-func (f *Freezer) AddOccupant(name string) error {
+func (f *Freezer) AddOccupant(name string) (string, error) {
 	exists := slices.ContainsFunc(f.occupants, func(o *occupant) bool {
 		return strings.EqualFold(name, o.name)
 	})
 
 	if exists {
-		return fmt.Errorf("occupant of name: %s already exists in this freezer", name)
+		return "", fmt.Errorf("occupant of name: %s already exists in this freezer", name)
 	}
 
 	if name == "" {
-		return fmt.Errorf("cannot have empty name")
+		return "", fmt.Errorf("cannot have empty name")
 	}
 
-	o := &occupant{name: name}
+	id := uuid.NewV4()
+	o := &occupant{name: name, id: id}
 
 	f.occupants = append(f.occupants, o)
 
-	return nil
+	return id.String(), nil
 }
 
-func (f *Freezer) AddItem(name string, width, depth, height int, occupantName string) error {
+func (f *Freezer) AddItem(name string, width, depth, height int, occupantName string) (string, error) {
 	oIdx := slices.IndexFunc(f.occupants, func(o *occupant) bool {
 		return strings.EqualFold(occupantName, o.name)
 	})
 
 	if oIdx == -1 {
-		return fmt.Errorf("couldnt add item: %s. Invalid occupant name: %s (not part of freezer)", name, occupantName)
+		return "", fmt.Errorf("couldnt add item: %s. Invalid occupant name: %s (not part of freezer)", name, occupantName)
 	}
 
-	occupanat := f.occupants[oIdx]
+	occupant := f.occupants[oIdx]
+	id := uuid.NewV4()
 
-	newItem := &Item{name: name, width: width, depth: depth, height: height, freezer: f, owner: occupanat}
+	newItem := &Item{name: name, width: width, depth: depth, height: height, freezer: f, owner: occupant, id: id}
 
-	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupanat, f); allowed {
-		expiryDate := calculateExpiryDateOfItem(newItem, occupanat, f)
+	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupant, f); allowed {
+		expiryDate := calculateExpiryDateOfItem(newItem, occupant, f)
 
 		newItem.expiryDate = expiryDate
 
 		f.items = append(f.items, newItem)
-		occupanat.items = append(occupanat.items, newItem)
+		occupant.items = append(occupant.items, newItem)
 
 	} else {
-		return fmt.Errorf("%s", errorMessage)
+		return "", fmt.Errorf("%s", errorMessage)
 	}
 
-	return nil
+	return id.String(), nil
 }

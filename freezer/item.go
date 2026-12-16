@@ -1,8 +1,12 @@
 package freezer
 
-import "time"
+import (
+	"time"
+	"uuid"
+)
 
 type Item struct {
+	id         uuid.UUID
 	name       string
 	width      int
 	depth      int
@@ -18,7 +22,10 @@ type ReadOnlyItem interface {
 	PercentageOfOccupiedVolume() float64
 	ExpiryDate() time.Time
 	Owner() ReadOnlyOccupant
+	Id() uuid.UUID
 }
+
+func (i *Item) Id() uuid.UUID { return i.id }
 
 func (i *Item) Name() string {
 	return i.name

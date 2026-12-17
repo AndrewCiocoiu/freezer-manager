@@ -1,6 +1,9 @@
 package freezer
 
-import "testing"
+import (
+	"testing"
+	"uuid"
+)
 
 func TestRemoveItem_ValidItem(t *testing.T) {
 	f, err := NewFreezer(10, 10, 10)
@@ -8,11 +11,12 @@ func TestRemoveItem_ValidItem(t *testing.T) {
 		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
 	}
 
-	if _, err := f.AddOccupant("Test"); err != nil {
+	occupantID, err := f.AddOccupant("Test")
+	if err != nil {
 		t.Fatalf("AddOccupant() unexpected error: %v", err)
 	}
 
-	itemID, err := f.AddItem("Test", 2, 2, 2, "Test")
+	itemID, err := f.AddItem("Test", 2, 2, 2, occupantID)
 	if err != nil {
 		t.Fatalf("AddItem() unexpected error: %v", err)
 	}
@@ -24,7 +28,7 @@ func TestRemoveItem_ValidItem(t *testing.T) {
 
 	want := itemID
 
-	if got.id.String() != want {
+	if got.id != want {
 		t.Errorf("RemoveItem(id) = %v; want %v", got.id.String(), want)
 	}
 
@@ -49,11 +53,12 @@ func TestRemoveItem_NotFound(t *testing.T) {
 		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
 	}
 
-	if _, err := f.AddOccupant("Test"); err != nil {
+	_, err = f.AddOccupant("Test")
+	if err != nil {
 		t.Fatalf("AddOccupant() unexpected error: %v", err)
 	}
 
-	_, err = f.RemoveItem("some random id")
+	_, err = f.RemoveItem(uuid.NewV4())
 	if err == nil {
 		t.Fatalf("RemoveItem(\"does not exist\") expected error, got nil")
 	}

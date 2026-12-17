@@ -16,6 +16,16 @@ type Freezer struct {
 	occupants []Occupant
 }
 
+func NewFreezer(width, depth, height int) (*Freezer, error) {
+	if width <= 0 || depth <= 0 || height <= 0 {
+		return nil, errors.New("freezer params must be positive integers")
+	}
+
+	f := Freezer{width: width, depth: depth, height: height}
+
+	return &f, nil
+}
+
 func (f *Freezer) Volume() int {
 	return f.depth * f.height * f.width
 }
@@ -54,16 +64,6 @@ func (f *Freezer) Items() []Item {
 	return items
 }
 
-func NewFreezer(width, depth, height int) (*Freezer, error) {
-	if width <= 0 || depth <= 0 || height <= 0 {
-		return nil, errors.New("freezer params must be positive integers")
-	}
-
-	f := Freezer{width: width, depth: depth, height: height}
-
-	return &f, nil
-}
-
 func (f *Freezer) String() string {
 	var b strings.Builder
 
@@ -83,17 +83,17 @@ func (f *Freezer) String() string {
 	return b.String()
 }
 
-func (f *Freezer) AddOccupant(name string) (string, error) {
+func (f *Freezer) AddOccupant(name string) (uuid.UUID, error) {
 	exists := slices.ContainsFunc(f.occupants, func(o Occupant) bool {
 		return strings.EqualFold(name, o.name)
 	})
 
 	if exists {
-		return "", fmt.Errorf("occupant of name: %s already exists in this freezer", name)
+		return uuid.UUID{}, fmt.Errorf("occupant of name: %s already exists in this freezer", name)
 	}
 
 	if name == "" {
-		return "", fmt.Errorf("cannot have empty name")
+		return uuid.UUID{}, fmt.Errorf("cannot have empty name")
 	}
 
 	id := uuid.NewV4()
@@ -101,19 +101,17 @@ func (f *Freezer) AddOccupant(name string) (string, error) {
 
 	f.occupants = append(f.occupants, o)
 
-	return id.String(), nil
+	return id, nil
 }
 
-func (f *Freezer) AddItem(name string, width, depth, height int, occupantName string) (string, error) {
-	oIdx := slices.IndexFunc(f.occupants, func(o Occupant) bool {
-		return strings.EqualFold(occupantName, o.name)
-	})
+func (f *Freezer) AddItem(name string, width, depth, height int, occupantId uuid.UUID) (uuid.UUID, error) {
 
-	if oIdx == -1 {
-		return "", fmt.Errorf("couldnt add item: %s. Invalid occupant name: %s (not part of freezer)", name, occupantName)
+	occupantID := slices.IndexFunc(f.occupants, func(o Occupant) bool { return o.ID() == occupantId })
+	if occupantID == -1 {
+		return uuid.UUID{}, fmt.Errorf("Couldn't add item: %s. Invalid occupant id: %v (not part of freezer)", name, occupantId)
 	}
 
-	occupant := f.occupants[oIdx]
+	occupant := f.occupants[occupantID]
 	id := uuid.NewV4()
 
 	newItem := Item{name: name, width: width, depth: depth, height: height, freezer: f, ownerId: occupant.ID(), id: id}
@@ -126,14 +124,14 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 		f.items = append(f.items, newItem)
 
 	} else {
-		return "", fmt.Errorf("%s", errorMessage)
+		return uuid.UUID{}, fmt.Errorf("%s", errorMessage)
 	}
 
-	return id.String(), nil
+	return id, nil
 }
 
-func (f *Freezer) RemoveItem(id string) (Item, error) {
-	itemIDXFreezer := slices.IndexFunc(f.items, func(i Item) bool { return i.id.String() == id })
+func (f *Freezer) RemoveItem(id uuid.UUID) (Item, error) {
+	itemIDXFreezer := slices.IndexFunc(f.items, func(i Item) bool { return i.id == id })
 
 	if itemIDXFreezer == -1 {
 		return Item{}, fmt.Errorf("item with ID: %v, not found in freezer", id)

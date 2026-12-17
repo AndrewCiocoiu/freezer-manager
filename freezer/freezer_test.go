@@ -32,7 +32,12 @@ func TestRemoveItem_ValidItem(t *testing.T) {
 		t.Errorf("NrOfItems() on freezer after remove = %d; want 0", gotCount)
 	}
 
-	if gotCount := got.owner.NrOfItems(); gotCount != 0 {
+	owner, err := got.Owner()
+	if err != nil {
+		t.Fatalf("Owner() unexpected error: %v", err)
+	}
+
+	if gotCount := owner.NrOfItems(); gotCount != 0 {
 		t.Errorf("NrOfItems()on owner after remove = %d; want 0", gotCount)
 	}
 

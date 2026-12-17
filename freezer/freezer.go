@@ -13,7 +13,7 @@ type Freezer struct {
 	depth     int
 	height    int
 	items     []Item
-	occupants []*Occupant
+	occupants []Occupant
 }
 
 func (f *Freezer) Volume() int {
@@ -84,7 +84,7 @@ func (f *Freezer) String() string {
 }
 
 func (f *Freezer) AddOccupant(name string) (string, error) {
-	exists := slices.ContainsFunc(f.occupants, func(o *Occupant) bool {
+	exists := slices.ContainsFunc(f.occupants, func(o Occupant) bool {
 		return strings.EqualFold(name, o.name)
 	})
 
@@ -97,7 +97,7 @@ func (f *Freezer) AddOccupant(name string) (string, error) {
 	}
 
 	id := uuid.NewV4()
-	o := &Occupant{name: name, id: id}
+	o := Occupant{name: name, id: id, freezer: f}
 
 	f.occupants = append(f.occupants, o)
 
@@ -105,7 +105,7 @@ func (f *Freezer) AddOccupant(name string) (string, error) {
 }
 
 func (f *Freezer) AddItem(name string, width, depth, height int, occupantName string) (string, error) {
-	oIdx := slices.IndexFunc(f.occupants, func(o *Occupant) bool {
+	oIdx := slices.IndexFunc(f.occupants, func(o Occupant) bool {
 		return strings.EqualFold(occupantName, o.name)
 	})
 
@@ -116,15 +116,14 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 	occupant := f.occupants[oIdx]
 	id := uuid.NewV4()
 
-	newItem := Item{name: name, width: width, depth: depth, height: height, freezer: f, owner: occupant, id: id}
+	newItem := Item{name: name, width: width, depth: depth, height: height, freezer: f, ownerId: occupant.ID(), id: id}
 
-	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, *occupant, *f); allowed {
-		expiryDate := calculateExpiryDateOfItem(newItem, *occupant, *f)
+	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupant, *f); allowed {
+		expiryDate := calculateExpiryDateOfItem(newItem, occupant, *f)
 
 		newItem.expiryDate = expiryDate
 
 		f.items = append(f.items, newItem)
-		occupant.items = append(occupant.items, &newItem)
 
 	} else {
 		return "", fmt.Errorf("%s", errorMessage)
@@ -142,14 +141,7 @@ func (f *Freezer) RemoveItem(id string) (Item, error) {
 
 	item := f.items[itemIDXFreezer]
 
-	itemIDXOccupant := slices.IndexFunc(item.owner.items, func(i *Item) bool { return i.id.String() == id })
-
-	if itemIDXOccupant == -1 {
-		return Item{}, fmt.Errorf("item with ID: %v, not found in occupant: %v inventory", id, item.owner.name)
-	}
-
 	f.items = slices.Delete(f.items, itemIDXFreezer, itemIDXFreezer+1)
-	item.owner.items = slices.Delete(item.owner.items, itemIDXOccupant, itemIDXOccupant+1)
 
 	return item, nil
 }

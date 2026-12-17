@@ -2,32 +2,23 @@ package freezer
 
 import "uuid"
 
-type occupant struct {
+type Occupant struct {
 	id    uuid.UUID
 	name  string
 	items []*Item
 }
 
-type ReadOnlyOccupant interface {
-	Name() string
-	NrOfItems() int
-	Items() []ReadOnlyItem
-	TotalOccupiedVolume() int
-	PercentageOfOccupiedVolume() float64
-	ID() uuid.UUID
-}
+func (o *Occupant) ID() uuid.UUID { return o.id }
 
-func (o *occupant) ID() uuid.UUID { return o.id }
-
-func (o *occupant) Name() string {
+func (o *Occupant) Name() string {
 	return o.name
 }
 
-func (o *occupant) NrOfItems() int {
+func (o *Occupant) NrOfItems() int {
 	return len(o.items)
 }
 
-func (o *occupant) TotalOccupiedVolume() int {
+func (o *Occupant) TotalOccupiedVolume() int {
 	total := 0
 	for _, v := range o.items {
 		total += v.Volume()
@@ -35,7 +26,7 @@ func (o *occupant) TotalOccupiedVolume() int {
 	return total
 }
 
-func (o *occupant) PercentageOfOccupiedVolume() float64 {
+func (o *Occupant) PercentageOfOccupiedVolume() float64 {
 	total := 0.0
 	for _, v := range o.items {
 		total += v.PercentageOfOccupiedVolume()
@@ -43,10 +34,10 @@ func (o *occupant) PercentageOfOccupiedVolume() float64 {
 	return total
 }
 
-func (o *occupant) Items() []ReadOnlyItem {
-	var items []ReadOnlyItem
+func (o *Occupant) Items() []Item {
+	var items []Item
 	for _, v := range o.items {
-		items = append(items, v)
+		items = append(items, *v)
 	}
 
 	return items

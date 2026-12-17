@@ -66,5 +66,5 @@ func isOccupantAllowedToAddItem(i Item, o Occupant, f Freezer) (bool, string) {
 }
 
 func calculateExpiryDateOfItem(i Item, o Occupant, f Freezer) time.Time {
-	return time.Now().Add(time.Hour * 24 * 14)
+	return f.now().Add(time.Hour * 24 * 14)
 }

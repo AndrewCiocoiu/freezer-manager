@@ -1,6 +1,7 @@
 package freezer
 
 import (
+	"fmt"
 	"time"
 	"uuid"
 )
@@ -12,7 +13,7 @@ type Item struct {
 	depth      int
 	height     int
 	freezer    *Freezer
-	owner      *Occupant
+	ownerId    uuid.UUID
 	expiryDate time.Time
 }
 
@@ -34,8 +35,25 @@ func (i *Item) ExpiryDate() time.Time {
 	return i.expiryDate
 }
 
-func (i *Item) Owner() Occupant {
-	return *i.owner
+func (i *Item) OwnerID() uuid.UUID { return i.ownerId }
+
+func (i *Item) Owner() (Occupant, error) {
+	var owner Occupant
+	found := false
+
+	for _, o := range i.freezer.occupants {
+		if o.ID() == i.ownerId {
+			owner = o
+			found = true
+			break
+		}
+	}
+
+	if !found {
+		return Occupant{}, fmt.Errorf("no owner of id: %v found in freezer", i.ownerId)
+	}
+
+	return owner, nil
 }
 
 // If not allowed should also return a reason why occupant is not allowed to add item to freezer

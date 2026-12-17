@@ -12,17 +12,8 @@ type Item struct {
 	depth      int
 	height     int
 	freezer    *Freezer
-	owner      *occupant
+	owner      *Occupant
 	expiryDate time.Time
-}
-
-type ReadOnlyItem interface {
-	Name() string
-	Volume() int
-	PercentageOfOccupiedVolume() float64
-	ExpiryDate() time.Time
-	Owner() ReadOnlyOccupant
-	ID() uuid.UUID
 }
 
 func (i *Item) ID() uuid.UUID { return i.id }
@@ -43,12 +34,12 @@ func (i *Item) ExpiryDate() time.Time {
 	return i.expiryDate
 }
 
-func (i *Item) Owner() ReadOnlyOccupant {
-	return i.owner
+func (i *Item) Owner() Occupant {
+	return *i.owner
 }
 
 // If not allowed should also return a reason why occupant is not allowed to add item to freezer
-func isOccupantAllowedToAddItem(i ReadOnlyItem, o ReadOnlyOccupant, f ReadOnlyFreezer) (bool, string) {
+func isOccupantAllowedToAddItem(i Item, o Occupant, f Freezer) (bool, string) {
 	if i.Volume() <= f.FreeVolume() {
 		return true, ""
 	} else {
@@ -56,6 +47,6 @@ func isOccupantAllowedToAddItem(i ReadOnlyItem, o ReadOnlyOccupant, f ReadOnlyFr
 	}
 }
 
-func calculateExpiryDateOfItem(i ReadOnlyItem, o ReadOnlyOccupant, f ReadOnlyFreezer) time.Time {
+func calculateExpiryDateOfItem(i Item, o Occupant, f Freezer) time.Time {
 	return time.Now().Add(time.Hour * 24 * 14)
 }

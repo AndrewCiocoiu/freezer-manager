@@ -3,7 +3,7 @@ package freezer
 import "testing"
 
 func TestRemoveItem_ValidItem(t *testing.T) {
-	f, err := New(10, 10, 10)
+	f, err := NewFreezer(10, 10, 10)
 	if err != nil {
 		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
 	}
@@ -39,7 +39,7 @@ func TestRemoveItem_ValidItem(t *testing.T) {
 }
 
 func TestRemoveItem_NotFound(t *testing.T) {
-	f, err := New(10, 10, 10)
+	f, err := NewFreezer(10, 10, 10)
 	if err != nil {
 		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
 	}

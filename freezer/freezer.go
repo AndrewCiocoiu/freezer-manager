@@ -12,18 +12,8 @@ type Freezer struct {
 	width     int
 	depth     int
 	height    int
-	items     []*Item
-	occupants []*occupant
-}
-
-type ReadOnlyFreezer interface {
-	Volume() int
-	Items() []ReadOnlyItem
-	NrOfItems() int
-	OccupiedVolume() int
-	FreeVolume() int
-	PercentageOfOccupiedVolume() float64
-	PercentageOfFreeVolume() float64
+	items     []Item
+	occupants []*Occupant
 }
 
 func (f *Freezer) Volume() int {
@@ -55,8 +45,8 @@ func (f *Freezer) PercentageOfFreeVolume() float64 {
 	return 100.0 - f.PercentageOfOccupiedVolume()
 }
 
-func (f *Freezer) Items() []ReadOnlyItem {
-	var items []ReadOnlyItem
+func (f *Freezer) Items() []Item {
+	var items []Item
 	for _, v := range f.items {
 		items = append(items, v)
 	}
@@ -64,7 +54,7 @@ func (f *Freezer) Items() []ReadOnlyItem {
 	return items
 }
 
-func New(width, depth, height int) (*Freezer, error) {
+func NewFreezer(width, depth, height int) (*Freezer, error) {
 	if width <= 0 || depth <= 0 || height <= 0 {
 		return nil, errors.New("freezer params must be positive integers")
 	}
@@ -94,7 +84,7 @@ func (f *Freezer) String() string {
 }
 
 func (f *Freezer) AddOccupant(name string) (string, error) {
-	exists := slices.ContainsFunc(f.occupants, func(o *occupant) bool {
+	exists := slices.ContainsFunc(f.occupants, func(o *Occupant) bool {
 		return strings.EqualFold(name, o.name)
 	})
 
@@ -107,7 +97,7 @@ func (f *Freezer) AddOccupant(name string) (string, error) {
 	}
 
 	id := uuid.NewV4()
-	o := &occupant{name: name, id: id}
+	o := &Occupant{name: name, id: id}
 
 	f.occupants = append(f.occupants, o)
 
@@ -115,7 +105,7 @@ func (f *Freezer) AddOccupant(name string) (string, error) {
 }
 
 func (f *Freezer) AddItem(name string, width, depth, height int, occupantName string) (string, error) {
-	oIdx := slices.IndexFunc(f.occupants, func(o *occupant) bool {
+	oIdx := slices.IndexFunc(f.occupants, func(o *Occupant) bool {
 		return strings.EqualFold(occupantName, o.name)
 	})
 
@@ -126,15 +116,15 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 	occupant := f.occupants[oIdx]
 	id := uuid.NewV4()
 
-	newItem := &Item{name: name, width: width, depth: depth, height: height, freezer: f, owner: occupant, id: id}
+	newItem := Item{name: name, width: width, depth: depth, height: height, freezer: f, owner: occupant, id: id}
 
-	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupant, f); allowed {
-		expiryDate := calculateExpiryDateOfItem(newItem, occupant, f)
+	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, *occupant, *f); allowed {
+		expiryDate := calculateExpiryDateOfItem(newItem, *occupant, *f)
 
 		newItem.expiryDate = expiryDate
 
 		f.items = append(f.items, newItem)
-		occupant.items = append(occupant.items, newItem)
+		occupant.items = append(occupant.items, &newItem)
 
 	} else {
 		return "", fmt.Errorf("%s", errorMessage)
@@ -144,13 +134,13 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantName st
 }
 
 func (f *Freezer) RemoveItem(id string) (Item, error) {
-	itemIDXFreezer := slices.IndexFunc(f.items, func(i *Item) bool { return i.id.String() == id })
+	itemIDXFreezer := slices.IndexFunc(f.items, func(i Item) bool { return i.id.String() == id })
 
 	if itemIDXFreezer == -1 {
 		return Item{}, fmt.Errorf("item with ID: %v, not found in freezer", id)
 	}
 
-	item := *f.items[itemIDXFreezer]
+	item := f.items[itemIDXFreezer]
 
 	itemIDXOccupant := slices.IndexFunc(item.owner.items, func(i *Item) bool { return i.id.String() == id })
 

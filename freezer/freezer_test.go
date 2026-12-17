@@ -64,3 +64,7 @@ func TestRemoveItem_NotFound(t *testing.T) {
 	}
 
 }
+
+func TestShouldBeRemoved(t *testing.T) {
+
+}

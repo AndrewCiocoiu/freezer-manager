@@ -157,3 +157,22 @@ func (f *Freezer) ShouldBeRemoved() []uuid.UUID {
 
 	return shouldBeRemoved
 }
+
+func (f *Freezer) ItemByID(id uuid.UUID) (Item, error) {
+	found := false
+	var item Item
+
+	for _, i := range f.items {
+		if i.ID() == id {
+			found = true
+			item = i
+			break
+		}
+	}
+
+	if !found {
+		return Item{}, fmt.Errorf("failed to find item with ID: %v in freezer", id)
+	}
+
+	return item, nil
+}

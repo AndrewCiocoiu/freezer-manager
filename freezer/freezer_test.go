@@ -146,7 +146,11 @@ func TestItemByID_ValidID(t *testing.T) {
 	}
 
 	want := f.items[1]
-	got := f.ItemByID(itemID)
+	got, err := f.ItemByID(itemID)
+
+	if err != nil {
+		t.Fatalf("ItemByID(correctID) unexpected error: %v", err)
+	}
 
 	if got != want {
 		t.Errorf("ItemById(correctId) - expected: %v; got: %v", want, got)

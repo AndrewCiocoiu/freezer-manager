@@ -62,6 +62,11 @@ func (s *FreezerService) AddOccupant(freezerID uuid.UUID, name string) (uuid.UUI
 		return uuid.UUID{}, err
 	}
 
+	payload := OccupantAdded{OccupantID: occupantID, OccupantName: name}
+	e := Event{Type: "OccupantAdded", Timestamp: time.Now(), Payload: payload, FreezerID: f.ID()}
+
+	s.eventLog.Append(e)
+
 	if err := s.repo.Save(f); err != nil {
 		return uuid.UUID{}, fmt.Errorf("save freezer: %v", err)
 	}

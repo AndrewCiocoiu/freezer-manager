@@ -296,3 +296,73 @@ func TestItemsOfOccupant_InvalidID(t *testing.T) {
 		t.Errorf("ItemsOfOccupant(randomUUUD) expected error, got err == nil")
 	}
 }
+
+func TestSearchItems_ValidStr(t *testing.T) {
+	f, err := NewFreezer(10, 10, 10)
+	if err != nil {
+		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
+	}
+
+	occupantID, err := f.AddOccupant("Test")
+	if err != nil {
+		t.Fatalf("AddOccupant() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem2", 3, 3, 3, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("bow", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	want := f.items[:2]
+	got := f.SearchItems("andom")
+
+	if slices.Equal(got, want) {
+		t.Errorf("SearchItems(andom) - expected: %v; got: %v", want, got)
+	}
+
+}
+
+func TestSearchItems_InvalidStr(t *testing.T) {
+	f, err := NewFreezer(10, 10, 10)
+	if err != nil {
+		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
+	}
+
+	occupantID, err := f.AddOccupant("Test")
+	if err != nil {
+		t.Fatalf("AddOccupant() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem2", 3, 3, 3, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("bow", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	want := []Item{}
+	got := f.SearchItems("cachy")
+
+	if slices.Equal(got, want) {
+		t.Errorf("SearchItems(cachy) - expected: %v; got: %v", want, got)
+	}
+
+}

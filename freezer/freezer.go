@@ -146,14 +146,74 @@ func (f *Freezer) RemoveItem(id uuid.UUID) (Item, error) {
 	return item, nil
 }
 
-func (f *Freezer) ShouldBeRemoved() []uuid.UUID {
-	var shouldBeRemoved []uuid.UUID
+func (f *Freezer) ShouldBeRemoved() []Item {
+	var shouldBeRemoved []Item
 
 	for _, i := range f.Items() {
 		if i.expiryDate.Before(f.now()) {
-			shouldBeRemoved = append(shouldBeRemoved, i.ID())
+			shouldBeRemoved = append(shouldBeRemoved, i)
 		}
 	}
 
 	return shouldBeRemoved
+}
+
+func (f *Freezer) ItemByID(id uuid.UUID) (Item, error) {
+	found := false
+	var item Item
+
+	for _, i := range f.items {
+		if i.ID() == id {
+			found = true
+			item = i
+			break
+		}
+	}
+
+	if !found {
+		return Item{}, fmt.Errorf("failed to find item with ID: %v in freezer", id)
+	}
+
+	return item, nil
+}
+
+func (f *Freezer) OccupantByID(id uuid.UUID) (Occupant, error) {
+	found := false
+	var occupant Occupant
+
+	for _, o := range f.occupants {
+		if o.ID() == id {
+			found = true
+			occupant = o
+			break
+		}
+	}
+
+	if !found {
+		return Occupant{}, fmt.Errorf("failed to find occupant with ID: %v in freezer", id)
+	}
+
+	return occupant, nil
+}
+
+func (f *Freezer) ItemsOfOccupant(id uuid.UUID) ([]Item, error) {
+	occupant, err := f.OccupantByID(id)
+
+	if err != nil {
+		return []Item{}, fmt.Errorf("%v", err)
+	}
+
+	return occupant.Items(), nil
+}
+
+func (f *Freezer) SearchItems(searchTerm string) []Item {
+	var items []Item
+
+	for _, i := range f.items {
+		if strings.Contains(strings.ToLower(i.name), strings.ToLower(searchTerm)) {
+			items = append(items, i)
+		}
+	}
+
+	return items
 }

@@ -65,7 +65,10 @@ func (s *FreezerService) AddOccupant(freezerID uuid.UUID, name string) (uuid.UUI
 	payload := OccupantAdded{OccupantID: occupantID, OccupantName: name}
 	e := Event{Type: "OccupantAdded", Timestamp: time.Now(), Payload: payload, FreezerID: f.ID()}
 
-	s.eventLog.Append(e)
+	err = s.eventLog.Append(e)
+	if err != nil {
+		return uuid.UUID{}, fmt.Errorf("write AddOccupant event log: %v", err)
+	}
 
 	if err := s.repo.Save(f); err != nil {
 		return uuid.UUID{}, fmt.Errorf("save freezer: %v", err)
@@ -83,6 +86,19 @@ func (s *FreezerService) AddItem(freezerID, occupantID uuid.UUID, itemName strin
 	itemID, err := f.AddItem(itemName, width, depth, height, occupantID)
 	if err != nil {
 		return uuid.UUID{}, err
+	}
+
+	item, err := f.ItemByID(itemID)
+	if err != nil {
+		return uuid.UUID{}, fmt.Errorf("error finding item after creation in AddItem(): %v", err)
+	}
+
+	payload := ItemAdded{Height: height, Depth: depth, Width: width, ExpiryDate: item.ExpiryDate(), ItemID: itemID, Name: itemName, OwnerID: occupantID}
+	e := Event{Type: "ItemAdded", Timestamp: time.Now(), Payload: payload, FreezerID: f.ID()}
+
+	err = s.eventLog.Append(e)
+	if err != nil {
+		return uuid.UUID{}, fmt.Errorf("write AddOccupant event log: %v", err)
 	}
 
 	if err := s.repo.Save(f); err != nil {

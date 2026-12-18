@@ -2,6 +2,7 @@ package service
 
 import (
 	"fmt"
+	"time"
 	"uuid"
 
 	"github.com/AndrewCiocoiu/freezer-manager/internal/freezer"
@@ -26,12 +27,21 @@ func NewFreezerService(repo Repository, eventLog EventLog) *FreezerService {
 }
 
 func (s *FreezerService) CreateFreezer(width, depth, height int) (uuid.UUID, error) {
+
 	f, err := freezer.NewFreezer(width, depth, height)
 	if err != nil {
 		return uuid.UUID{}, fmt.Errorf("%v", err)
 	}
 
 	id := f.ID()
+
+	payload := FreezerCreated{Width: width, Depth: depth, Height: height}
+	e := Event{FreezerID: id, Payload: payload, Timestamp: time.Now(), Type: "FreezerCreated"}
+
+	err = s.eventLog.Append(e)
+	if err != nil {
+		return uuid.UUID{}, fmt.Errorf("write FreezerCreate event log: %v", err)
+	}
 
 	if err := s.repo.Save(f); err != nil {
 		return uuid.UUID{}, fmt.Errorf("save freezer: %v", err)

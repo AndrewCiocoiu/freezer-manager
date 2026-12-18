@@ -146,12 +146,12 @@ func (f *Freezer) RemoveItem(id uuid.UUID) (Item, error) {
 	return item, nil
 }
 
-func (f *Freezer) ShouldBeRemoved() []uuid.UUID {
-	var shouldBeRemoved []uuid.UUID
+func (f *Freezer) ShouldBeRemoved() []Item {
+	var shouldBeRemoved []Item
 
 	for _, i := range f.Items() {
 		if i.expiryDate.Before(f.now()) {
-			shouldBeRemoved = append(shouldBeRemoved, i.ID())
+			shouldBeRemoved = append(shouldBeRemoved, i)
 		}
 	}
 

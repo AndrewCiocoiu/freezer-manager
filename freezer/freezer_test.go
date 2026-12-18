@@ -81,7 +81,7 @@ func TestShouldBeRemoved_Expired(t *testing.T) {
 		t.Fatalf("AddOccupant() unexpected error: %v", err)
 	}
 
-	itemID, err := f.AddItem("ExpiredItem", 2, 2, 2, occupantID)
+	_, err = f.AddItem("ExpiredItem", 2, 2, 2, occupantID)
 	if err != nil {
 		t.Fatalf("AddItem() unexpected error: %v", err)
 	}
@@ -89,8 +89,7 @@ func TestShouldBeRemoved_Expired(t *testing.T) {
 	currentTime = time.Now()
 
 	got := f.ShouldBeRemoved()
-
-	want := []uuid.UUID{itemID}
+	want := []Item{f.items[0]}
 
 	if !slices.Equal(got, want) {
 		t.Errorf("ShouldBeRemoved() expected: %v; got: %v", want, got)
@@ -116,7 +115,7 @@ func TestShouldBeRemoved_NotExpired(t *testing.T) {
 
 	got := f.ShouldBeRemoved()
 
-	want := []uuid.UUID{}
+	want := []Item{}
 
 	if !slices.Equal(got, want) {
 		t.Errorf("ShouldBeRemoved() with item that shouldn't be removed expected: %v; got: %v", want, got)

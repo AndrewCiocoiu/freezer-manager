@@ -88,5 +88,14 @@ func (s *FreezerService) RemoveItem(freezerID, itemID uuid.UUID) (freezer.Item, 
 	}
 
 	return item, nil
+}
 
+func (s *FreezerService) ShouldBeRemovedItems(freezerID uuid.UUID) ([]freezer.Item, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	return f.ShouldBeRemoved(), nil
 }

@@ -90,7 +90,7 @@ func (s *FreezerService) RemoveItem(freezerID, itemID uuid.UUID) (freezer.Item, 
 	return item, nil
 }
 
-func (s *FreezerService) ShouldBeRemovedItems(freezerID uuid.UUID) ([]freezer.Item, error) {
+func (s *FreezerService) ItemsToRemove(freezerID uuid.UUID) ([]freezer.Item, error) {
 	f, err := s.repo.Get(freezerID)
 
 	if err != nil {
@@ -98,4 +98,29 @@ func (s *FreezerService) ShouldBeRemovedItems(freezerID uuid.UUID) ([]freezer.It
 	}
 
 	return f.ShouldBeRemoved(), nil
+}
+
+func (s *FreezerService) SearchItems(freezerID uuid.UUID, searchTerm string) ([]freezer.Item, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	return f.SearchItems(searchTerm), nil
+}
+
+func (s *FreezerService) OccupantItems(freezerID, occupantID uuid.UUID) ([]freezer.Item, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	items, err := f.ItemsOfOccupant(occupantID)
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	return items, nil
 }

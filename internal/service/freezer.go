@@ -53,3 +53,21 @@ func (s *FreezerService) AddOccupant(freezerID uuid.UUID, name string) (uuid.UUI
 
 	return occupantID, nil
 }
+
+func (s *FreezerService) AddItem(freezerID uuid.UUID, occupantID uuid.UUID, itemName string, height, depth, width int) (uuid.UUID, error) {
+	f, err := s.repo.Get(freezerID)
+	if err != nil {
+		return uuid.UUID{}, err
+	}
+
+	itemID, err := f.AddItem(itemName, width, depth, height, occupantID)
+	if err != nil {
+		return uuid.UUID{}, err
+	}
+
+	if err := s.repo.Save(f); err != nil {
+		return uuid.UUID{}, fmt.Errorf("save freezer: %v", err)
+	}
+
+	return itemID, nil
+}

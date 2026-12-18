@@ -40,7 +40,7 @@ func (s *FreezerService) CreateFreezer(width, depth, height int) (uuid.UUID, err
 
 	err = s.eventLog.Append(e)
 	if err != nil {
-		return uuid.UUID{}, fmt.Errorf("write FreezerCreate event log: %v", err)
+		return uuid.UUID{}, fmt.Errorf("write FreezerCreate to event log: %v", err)
 	}
 
 	if err := s.repo.Save(f); err != nil {
@@ -67,7 +67,7 @@ func (s *FreezerService) AddOccupant(freezerID uuid.UUID, name string) (uuid.UUI
 
 	err = s.eventLog.Append(e)
 	if err != nil {
-		return uuid.UUID{}, fmt.Errorf("write AddOccupant event log: %v", err)
+		return uuid.UUID{}, fmt.Errorf("write AddOccupant to event log: %v", err)
 	}
 
 	if err := s.repo.Save(f); err != nil {
@@ -98,7 +98,7 @@ func (s *FreezerService) AddItem(freezerID, occupantID uuid.UUID, itemName strin
 
 	err = s.eventLog.Append(e)
 	if err != nil {
-		return uuid.UUID{}, fmt.Errorf("write AddOccupant event log: %v", err)
+		return uuid.UUID{}, fmt.Errorf("write AddOccupant to event log: %v", err)
 	}
 
 	if err := s.repo.Save(f); err != nil {
@@ -117,6 +117,14 @@ func (s *FreezerService) RemoveItem(freezerID, itemID uuid.UUID) (freezer.Item, 
 	item, err := f.RemoveItem(itemID)
 	if err != nil {
 		return freezer.Item{}, err
+	}
+
+	payload := ItemRemoved{ItemID: itemID}
+	e := Event{FreezerID: f.ID(), Timestamp: time.Now(), Payload: payload, Type: "ItemRemoved"}
+
+	err = s.eventLog.Append(e)
+	if err != nil {
+		return freezer.Item{}, fmt.Errorf("write RemoveItem to event log: %v", err)
 	}
 
 	if err := s.repo.Save(f); err != nil {

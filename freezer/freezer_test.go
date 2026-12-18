@@ -62,7 +62,7 @@ func TestRemoveItem_NotFound(t *testing.T) {
 
 	_, err = f.RemoveItem(uuid.NewV4())
 	if err == nil {
-		t.Fatalf("RemoveItem(\"does not exist\") expected error, got nil")
+		t.Fatalf("RemoveItem(randomUUID) expected error, got nil")
 	}
 
 }
@@ -109,7 +109,7 @@ func TestShouldBeRemoved_NotExpired(t *testing.T) {
 		t.Fatalf("AddOccupant() unexpected error: %v", err)
 	}
 
-	_, err = f.AddItem("ExpiredItem", 2, 2, 2, occupantID)
+	_, err = f.AddItem("NotExpiredItem", 2, 2, 2, occupantID)
 	if err != nil {
 		t.Fatalf("AddItem() unexpected error: %v", err)
 	}
@@ -120,6 +120,65 @@ func TestShouldBeRemoved_NotExpired(t *testing.T) {
 
 	if !slices.Equal(got, want) {
 		t.Errorf("ShouldBeRemoved() with item that shouldn't be removed expected: %v; got: %v", want, got)
+	}
+
+}
+
+func TestItemByID_ValidID(t *testing.T) {
+	f, err := NewFreezer(10, 10, 10)
+	if err != nil {
+		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
+	}
+
+	occupantID, err := f.AddOccupant("Test")
+	if err != nil {
+		t.Fatalf("AddOccupant() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem2", 3, 3, 3, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	itemID, err := f.AddItem("RandomItem", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	want := f.items[1]
+	got := f.ItemByID(itemID)
+
+	if got != want {
+		t.Errorf("ItemById(correctId) - expected: %v; got: %v", want, got)
+	}
+
+}
+
+func TestItemByID_InvalidID(t *testing.T) {
+	f, err := NewFreezer(10, 10, 10)
+	if err != nil {
+		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
+	}
+
+	occupantID, err := f.AddOccupant("Test")
+	if err != nil {
+		t.Fatalf("AddOccupant() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem2", 3, 3, 3, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.ItemByID(uuid.NewV4())
+
+	if err == nil {
+		t.Errorf("ItemByID(randomUUUD) expected error, got err == nill")
 	}
 
 }

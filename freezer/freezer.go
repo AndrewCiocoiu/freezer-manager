@@ -176,3 +176,22 @@ func (f *Freezer) ItemByID(id uuid.UUID) (Item, error) {
 
 	return item, nil
 }
+
+func (f *Freezer) OccupantByID(id uuid.UUID) (Occupant, error) {
+	found := false
+	var occupant Occupant
+
+	for _, o := range f.occupants {
+		if o.ID() == id {
+			found = true
+			occupant = o
+			break
+		}
+	}
+
+	if !found {
+		return Occupant{}, fmt.Errorf("failed to find occupant with ID: %v in freezer", id)
+	}
+
+	return occupant, nil
+}

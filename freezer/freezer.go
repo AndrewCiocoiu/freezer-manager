@@ -195,3 +195,13 @@ func (f *Freezer) OccupantByID(id uuid.UUID) (Occupant, error) {
 
 	return occupant, nil
 }
+
+func (f *Freezer) ItemsOfOccupant(id uuid.UUID) ([]Item, error) {
+	occupant, err := f.OccupantByID(id)
+
+	if err != nil {
+		return []Item{}, fmt.Errorf("%v", err)
+	}
+
+	return occupant.Items(), nil
+}

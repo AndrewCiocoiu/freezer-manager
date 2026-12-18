@@ -10,6 +10,7 @@ import (
 )
 
 type Freezer struct {
+	id        uuid.UUID
 	width     int
 	depth     int
 	height    int
@@ -27,6 +28,8 @@ func NewFreezer(width, depth, height int) (*Freezer, error) {
 
 	return &f, nil
 }
+
+func (f *Freezer) ID() uuid.UUID { return f.id }
 
 func (f *Freezer) Volume() int {
 	return f.depth * f.height * f.width

@@ -1,0 +1,136 @@
+package service
+
+import (
+	"fmt"
+	"uuid"
+
+	"github.com/AndrewCiocoiu/freezer-manager/internal/freezer"
+)
+
+type Repository interface {
+	Get(uuid uuid.UUID) (*freezer.Freezer, error)
+	Save(f *freezer.Freezer) error
+}
+
+type FreezerService struct {
+	repo Repository
+}
+
+func NewFreezerService(repo Repository) *FreezerService {
+	return &FreezerService{repo: repo}
+}
+
+func (s *FreezerService) CreateFreezer(width, depth, height int) (uuid.UUID, error) {
+	f, err := freezer.NewFreezer(width, depth, height)
+	if err != nil {
+		return uuid.UUID{}, fmt.Errorf("%v", err)
+	}
+
+	id := f.ID()
+
+	if err := s.repo.Save(f); err != nil {
+		return uuid.UUID{}, fmt.Errorf("save freezer: %v", err)
+	}
+
+	return id, nil
+
+}
+
+func (s *FreezerService) AddOccupant(freezerID uuid.UUID, name string) (uuid.UUID, error) {
+	f, err := s.repo.Get(freezerID)
+	if err != nil {
+		return uuid.UUID{}, err
+	}
+
+	occupantID, err := f.AddOccupant(name)
+	if err != nil {
+		return uuid.UUID{}, err
+	}
+
+	if err := s.repo.Save(f); err != nil {
+		return uuid.UUID{}, fmt.Errorf("save freezer: %v", err)
+	}
+
+	return occupantID, nil
+}
+
+func (s *FreezerService) AddItem(freezerID, occupantID uuid.UUID, itemName string, height, depth, width int) (uuid.UUID, error) {
+	f, err := s.repo.Get(freezerID)
+	if err != nil {
+		return uuid.UUID{}, err
+	}
+
+	itemID, err := f.AddItem(itemName, width, depth, height, occupantID)
+	if err != nil {
+		return uuid.UUID{}, err
+	}
+
+	if err := s.repo.Save(f); err != nil {
+		return uuid.UUID{}, fmt.Errorf("save freezer: %v", err)
+	}
+
+	return itemID, nil
+}
+
+func (s *FreezerService) RemoveItem(freezerID, itemID uuid.UUID) (freezer.Item, error) {
+	f, err := s.repo.Get(freezerID)
+	if err != nil {
+		return freezer.Item{}, err
+	}
+
+	item, err := f.RemoveItem(itemID)
+	if err != nil {
+		return freezer.Item{}, err
+	}
+
+	if err := s.repo.Save(f); err != nil {
+		return freezer.Item{}, fmt.Errorf("save freezer: %v", err)
+	}
+
+	return item, nil
+}
+
+func (s *FreezerService) ItemsToRemove(freezerID uuid.UUID) ([]freezer.Item, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	return f.ShouldBeRemoved(), nil
+}
+
+func (s *FreezerService) SearchItems(freezerID uuid.UUID, searchTerm string) ([]freezer.Item, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	return f.SearchItems(searchTerm), nil
+}
+
+func (s *FreezerService) OccupantItems(freezerID, occupantID uuid.UUID) ([]freezer.Item, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	items, err := f.ItemsOfOccupant(occupantID)
+	if err != nil {
+		return []freezer.Item{}, err
+	}
+
+	return items, nil
+}
+
+func (s *FreezerService) FreezerString(freezerID uuid.UUID) (string, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return "", err
+	}
+
+	return f.String(), nil
+}

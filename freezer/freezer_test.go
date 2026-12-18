@@ -237,3 +237,63 @@ func TestOccupantByID_InvalidID(t *testing.T) {
 	}
 
 }
+
+func TestItemsOfOccupant_ValidID(t *testing.T) {
+	f, err := NewFreezer(10, 10, 10)
+	if err != nil {
+		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
+	}
+
+	occupantID, err := f.AddOccupant("Test")
+	if err != nil {
+		t.Fatalf("AddOccupant() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem2", 3, 3, 3, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	want := f.Items()
+	got, err := f.ItemsOfOccupant(occupantID)
+	if err != nil {
+		t.Fatalf("ItemsOfOccupant(correctID) unexpected error: %v", err)
+	}
+
+	if !slices.Equal(want, got) {
+		t.Errorf("ItemsOfOccupant(correctId) - expected: %v; got: %v", want, got)
+	}
+}
+
+func TestItemsOfOccupant_InvalidID(t *testing.T) {
+	f, err := NewFreezer(10, 10, 10)
+	if err != nil {
+		t.Fatalf("New(10, 10, 10) unexpected error: %v", err)
+	}
+
+	occupantID, err := f.AddOccupant("Test")
+	if err != nil {
+		t.Fatalf("AddOccupant() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem2", 3, 3, 3, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.AddItem("RandomItem", 2, 2, 2, occupantID)
+	if err != nil {
+		t.Fatalf("AddItem() unexpected error: %v", err)
+	}
+
+	_, err = f.ItemsOfOccupant(uuid.NewV4())
+
+	if err == nil {
+		t.Errorf("ItemsOfOccupant(randomUUUD) expected error, got err == nil")
+	}
+}

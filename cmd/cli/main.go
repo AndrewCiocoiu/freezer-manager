@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/AndrewCiocoiu/freezer-manager/freezer"
+	"github.com/AndrewCiocoiu/freezer-manager/internal/freezer"
 )
 
 const (

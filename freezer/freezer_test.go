@@ -326,7 +326,7 @@ func TestSearchItems_ValidStr(t *testing.T) {
 	want := f.items[:2]
 	got := f.SearchItems("andom")
 
-	if slices.Equal(got, want) {
+	if !slices.Equal(got, want) {
 		t.Errorf("SearchItems(andom) - expected: %v; got: %v", want, got)
 	}
 
@@ -361,7 +361,7 @@ func TestSearchItems_InvalidStr(t *testing.T) {
 	want := []Item{}
 	got := f.SearchItems("cachy")
 
-	if slices.Equal(got, want) {
+	if !slices.Equal(got, want) {
 		t.Errorf("SearchItems(cachy) - expected: %v; got: %v", want, got)
 	}
 

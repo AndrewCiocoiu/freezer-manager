@@ -205,3 +205,15 @@ func (f *Freezer) ItemsOfOccupant(id uuid.UUID) ([]Item, error) {
 
 	return occupant.Items(), nil
 }
+
+func (f *Freezer) SearchItems(searchTerm string) []Item {
+	var items []Item
+
+	for _, i := range f.items {
+		if strings.Contains(strings.ToLower(i.name), strings.ToLower(searchTerm)) {
+			items = append(items, i)
+		}
+	}
+
+	return items
+}

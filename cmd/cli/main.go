@@ -3,9 +3,9 @@ package main
 import (
 	"fmt"
 	"log"
-	"time"
 
-	"github.com/AndrewCiocoiu/freezer-manager/internal/freezer"
+	"github.com/AndrewCiocoiu/freezer-manager/internal/service"
+	"github.com/AndrewCiocoiu/freezer-manager/internal/storage/memory"
 )
 
 const (
@@ -14,35 +14,28 @@ const (
 	defaultHeight = 24
 )
 
-func checkPeriodicallyForItemsThatShouldBeRemoved(f *freezer.Freezer) {
-	for {
-		shouldBeRemoved := f.ShouldBeRemoved()
-
-		//We should figure out what we want to do with these.
-		for _, id := range shouldBeRemoved {
-			fmt.Println(fmt.Sprintf("Item with ID %v should be removed", id))
-		}
-
-		time.Sleep(30 * time.Minute)
-	}
-}
-
 func main() {
-	f, err := freezer.NewFreezer(defaultWidth, defaultDepth, defaultHeight)
+	repo := memory.NewRepo()
+	srv := service.NewFreezerService(repo)
+
+	freezerID, err := srv.CreateFreezer(defaultWidth, defaultDepth, defaultHeight)
 	if err != nil {
 		log.Fatalf("%v", err)
 	}
 
-	go checkPeriodicallyForItemsThatShouldBeRemoved(f)
-
 	occupants := []string{"Andrei", "Razvan", "Mihai", "Bogdan"}
 
-	for _, occupant := range occupants {
-		_, err = f.AddOccupant(occupant)
+	for _, occupantName := range occupants {
+		_, err = srv.AddOccupant(freezerID, occupantName)
 		if err != nil {
 			fmt.Printf("%v\n", err)
 		}
 	}
 
-	fmt.Printf("%s", f)
+	freezerString, err := srv.FreezerString(freezerID)
+	if err != nil {
+		fmt.Printf("FreezerString: %v\n", err)
+	}
+
+	fmt.Printf("%s", freezerString)
 }

@@ -124,3 +124,13 @@ func (s *FreezerService) OccupantItems(freezerID, occupantID uuid.UUID) ([]freez
 
 	return items, nil
 }
+
+func (s *FreezerService) FreezerString(freezerID uuid.UUID) (string, error) {
+	f, err := s.repo.Get(freezerID)
+
+	if err != nil {
+		return "", err
+	}
+
+	return f.String(), nil
+}

@@ -6,6 +6,7 @@ import (
 
 	"github.com/AndrewCiocoiu/freezer-manager/internal/service"
 	"github.com/AndrewCiocoiu/freezer-manager/internal/storage/memory"
+	"github.com/AndrewCiocoiu/freezer-manager/internal/storage/wal"
 )
 
 const (
@@ -16,7 +17,14 @@ const (
 
 func main() {
 	repo := memory.NewRepo()
-	srv := service.NewFreezerService(repo)
+	walLog, err := wal.NewWAL("freezer.wal")
+	if err != nil {
+		log.Fatalf("%v", err)
+	}
+
+	defer walLog.Close()
+
+	srv := service.NewFreezerService(repo, walLog)
 
 	freezerID, err := srv.CreateFreezer(defaultWidth, defaultDepth, defaultHeight)
 	if err != nil {

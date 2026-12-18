@@ -24,7 +24,7 @@ func NewFreezer(width, depth, height int) (*Freezer, error) {
 		return nil, errors.New("freezer params must be positive integers")
 	}
 
-	f := Freezer{width: width, depth: depth, height: height, now: time.Now}
+	f := Freezer{width: width, depth: depth, height: height, now: time.Now, id: uuid.NewV4()}
 
 	return &f, nil
 }

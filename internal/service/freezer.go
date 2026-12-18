@@ -12,12 +12,17 @@ type Repository interface {
 	Save(f *freezer.Freezer) error
 }
 
-type FreezerService struct {
-	repo Repository
+type EventLog interface {
+	Append(e Event) error
 }
 
-func NewFreezerService(repo Repository) *FreezerService {
-	return &FreezerService{repo: repo}
+type FreezerService struct {
+	repo     Repository
+	eventLog EventLog
+}
+
+func NewFreezerService(repo Repository, eventLog EventLog) *FreezerService {
+	return &FreezerService{repo: repo, eventLog: eventLog}
 }
 
 func (s *FreezerService) CreateFreezer(width, depth, height int) (uuid.UUID, error) {

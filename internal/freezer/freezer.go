@@ -119,6 +119,27 @@ func (f *Freezer) AddOccupant(name string) (uuid.UUID, error) {
 	return id, nil
 }
 
+func (f *Freezer) RestoreOccupant(name string, id uuid.UUID) (uuid.UUID, error) {
+	exists := slices.ContainsFunc(f.occupants, func(o Occupant) bool {
+		return strings.EqualFold(name, o.name)
+	})
+
+	if exists {
+		return uuid.UUID{}, fmt.Errorf("occupant of name: %s already exists in this freezer", name)
+	}
+
+	if name == "" {
+		return uuid.UUID{}, fmt.Errorf("cannot have empty name")
+	}
+
+	o := Occupant{name: name, id: id, freezer: f}
+
+	f.occupants = append(f.occupants, o)
+
+	return id, nil
+
+}
+
 func (f *Freezer) AddItem(name string, width, depth, height int, occupantId uuid.UUID) (uuid.UUID, error) {
 
 	occupantID := slices.IndexFunc(f.occupants, func(o Occupant) bool { return o.ID() == occupantId })

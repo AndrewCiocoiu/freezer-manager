@@ -29,6 +29,16 @@ func NewFreezer(width, depth, height int) (*Freezer, error) {
 	return &f, nil
 }
 
+func RestoreFreezer(width, depth, height int, id uuid.UUID) (*Freezer, error) {
+	if width <= 0 || depth <= 0 || height <= 0 {
+		return nil, errors.New("freezer params must be positive integers")
+	}
+
+	f := Freezer{width: width, depth: depth, height: height, id: id, now: time.Now}
+
+	return &f, nil
+}
+
 func (f *Freezer) ID() uuid.UUID { return f.id }
 
 func (f *Freezer) Volume() int {

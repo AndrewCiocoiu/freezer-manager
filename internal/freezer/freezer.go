@@ -140,14 +140,14 @@ func (f *Freezer) RestoreOccupant(name string, id uuid.UUID) (uuid.UUID, error) 
 
 }
 
-func (f *Freezer) AddItem(name string, width, depth, height int, occupantId uuid.UUID) (uuid.UUID, error) {
+func (f *Freezer) AddItem(name string, width, depth, height int, occupantID uuid.UUID) (uuid.UUID, error) {
 
-	occupantID := slices.IndexFunc(f.occupants, func(o Occupant) bool { return o.ID() == occupantId })
-	if occupantID == -1 {
-		return uuid.UUID{}, fmt.Errorf("Couldn't add item: %s. Invalid occupant id: %v (not part of freezer)", name, occupantId)
+	occupantIDX := slices.IndexFunc(f.occupants, func(o Occupant) bool { return o.ID() == occupantID })
+	if occupantIDX == -1 {
+		return uuid.UUID{}, fmt.Errorf("Couldn't add item: %s. Invalid occupant id: %v (not part of freezer)", name, occupantID)
 	}
 
-	occupant := f.occupants[occupantID]
+	occupant := f.occupants[occupantIDX]
 	id := uuid.NewV4()
 
 	newItem := Item{name: name, width: width, depth: depth, height: height, freezer: f, ownerId: occupant.ID(), id: id}
@@ -164,6 +164,30 @@ func (f *Freezer) AddItem(name string, width, depth, height int, occupantId uuid
 	}
 
 	return id, nil
+}
+
+func (f *Freezer) RestoreItem(name string, width, depth, height int, occupantID uuid.UUID, itemID uuid.UUID) (uuid.UUID, error) {
+	occupantIDX := slices.IndexFunc(f.occupants, func(o Occupant) bool { return o.ID() == occupantID })
+	if occupantIDX == -1 {
+		return uuid.UUID{}, fmt.Errorf("Couldn't add item: %s. Invalid occupant id: %v (not part of freezer)", name, occupantID)
+	}
+
+	occupant := f.occupants[occupantIDX]
+
+	newItem := Item{name: name, width: width, depth: depth, height: height, freezer: f, ownerId: occupant.ID(), id: itemID}
+
+	if allowed, errorMessage := isOccupantAllowedToAddItem(newItem, occupant, *f); allowed {
+		expiryDate := calculateExpiryDateOfItem(newItem, occupant, *f)
+
+		newItem.expiryDate = expiryDate
+
+		f.items = append(f.items, newItem)
+
+	} else {
+		return uuid.UUID{}, fmt.Errorf("%s", errorMessage)
+	}
+
+	return itemID, nil
 }
 
 func (f *Freezer) RemoveItem(id uuid.UUID) (Item, error) {
